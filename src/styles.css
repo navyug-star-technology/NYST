@@ -1648,10 +1648,25 @@ h1 em {
   resize: vertical;
 }
 .lead-form button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 0.7rem;
   width: max-content;
+  min-height: 3.25rem;
+  padding: 0.75rem 1.25rem;
   margin-top: 0.25rem;
+  line-height: 1.2;
+  white-space: nowrap;
   background: var(--blue);
   box-shadow: 0 0 22px rgba(37, 99, 255, 0.25);
+}
+.lead-form button svg {
+  display: block;
+  width: 1.35rem;
+  height: 1.35rem;
+  flex: 0 0 auto;
 }
 .lead-form button:disabled {
   opacity: 0.64;

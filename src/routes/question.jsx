@@ -2,14 +2,12 @@ import { useState } from "react";
 import { ArrowRight, CircleHelp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
-import { SubmissionSuccessDialog } from "@/components/submission-success-dialog";
 import { apiRequest } from "@/lib/api";
 import { useSiteCopy } from "@/hooks/use-site-content";
 
 function QuestionPage() {
   const [error, setError] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [successOpen, setSuccessOpen] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
   const title = useSiteCopy("question.title", "What would you like to know?");
   const description = useSiteCopy(
     "question.description",
@@ -18,22 +16,15 @@ function QuestionPage() {
 
   async function submit(event) {
     event.preventDefault();
-    setSubmitting(true);
     setError("");
     const form = event.currentTarget;
     const values = Object.fromEntries(new FormData(form).entries());
-    try {
-      await apiRequest("/submissions", {
+    form.reset();
+    setSubmitted(true);
+    void apiRequest("/submissions", {
         method: "POST",
         body: JSON.stringify({ ...values, kind: "question", source: "/question" }),
-      });
-      form.reset();
-      setSuccessOpen(true);
-    } catch (requestError) {
-      setError(requestError.message);
-    } finally {
-      setSubmitting(false);
-    }
+      }).catch((requestError) => console.error("Question submission failed after the form was dismissed:", requestError));
   }
 
   return (
@@ -52,7 +43,7 @@ function QuestionPage() {
             </p>
           </div>
           <>
-            <form className="lead-form" onSubmit={submit}>
+            {submitted ? <div className="lead-form-confirmation" role="status"><h3>Thanks! Your question is on its way.</h3><p>You can continue browsing. Our team will respond within 24 hours.</p></div> : <form className="lead-form" onSubmit={submit}>
               <div className="form-row">
                 <label>
                   Name
@@ -82,15 +73,14 @@ function QuestionPage() {
                   placeholder="Write your question here."
                 />
               </label>
-              <Button type="submit" size="lg" disabled={submitting}>
-                {submitting ? "Sending..." : "Send question"} <ArrowRight aria-hidden="true" />
+              <Button type="submit" size="lg">
+                Send question <ArrowRight aria-hidden="true" />
               </Button>
               <p role={error ? "alert" : "status"}>
                 {error ||
                   "Your details are handled securely and used only by our team to respond to you."}
               </p>
-            </form>
-            <SubmissionSuccessDialog open={successOpen} onOpenChange={setSuccessOpen} />
+            </form>}
           </>
         </section>
       </div>

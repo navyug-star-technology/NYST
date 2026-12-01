@@ -126,24 +126,17 @@ function VisitorInfoPrompt() {
     setSubmitting(false);
   }
 
-  async function handleSubmit(event) {
+  function handleSubmit(event) {
     event.preventDefault();
-    setSubmitting(true);
     setError("");
     const form = event.currentTarget;
     const values = Object.fromEntries(new FormData(form).entries());
-    try {
-      await apiRequest("/submissions", {
+    dialogRef.current?.close();
+    form.reset();
+    void apiRequest("/submissions", {
         method: "POST",
         body: JSON.stringify({ ...values, kind: "visitor", source: window.location.pathname }),
-      });
-      form.reset();
-      setSubmitted(true);
-    } catch (requestError) {
-      setError(requestError.message);
-    } finally {
-      setSubmitting(false);
-    }
+      }).catch((requestError) => console.error("Visitor submission failed after the dialog was closed:", requestError));
   }
 
   return (
